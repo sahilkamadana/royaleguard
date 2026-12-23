@@ -20,10 +20,11 @@ CREATE TABLE IF NOT EXISTS players (
     last_polled TEXT
 );
 CREATE TABLE IF NOT EXISTS battles (
-    battle_id   TEXT PRIMARY KEY,
-    battle_time TEXT NOT NULL,
-    type        TEXT,
-    game_mode   TEXT
+    battle_id      TEXT PRIMARY KEY,
+    battle_time    TEXT NOT NULL,
+    type           TEXT,
+    game_mode      TEXT,
+    deck_selection TEXT  -- own deck ("collection"), or a draft or event deck
 );
 CREATE TABLE IF NOT EXISTS battle_participants (
     battle_id         TEXT NOT NULL,
@@ -94,12 +95,13 @@ def save_battle(db, battle):
     """Save one battle. Return True if it was new, False if already saved."""
     battle_id = make_battle_id(battle)
     result = db.execute(
-        "INSERT INTO battles VALUES (?, ?, ?, ?) ON CONFLICT (battle_id) DO NOTHING",
+        "INSERT INTO battles VALUES (?, ?, ?, ?, ?) ON CONFLICT (battle_id) DO NOTHING",
         (
             battle_id,
             parse_battle_time(battle["battleTime"]),
             battle.get("type"),
             battle.get("gameMode", {}).get("name"),
+            battle.get("deckSelection"),
         ),
     )
     if result.rowcount == 0:
