@@ -36,7 +36,7 @@ class ClashRoyaleClient:
 
         self.session = requests.Session()
         self.session.headers["Authorization"] = f"Bearer {api_key}"
-        self.last_request_time = None
+        self.last_request_finished = None
 
     def get_player(self, tag):
         return self.get(f"/players/{encode_tag(tag)}")
@@ -58,6 +58,8 @@ class ClashRoyaleClient:
             raise ApiError(f"No response within {TIMEOUT_SECONDS} seconds.") from None
         except requests.RequestException:
             raise ApiError("Could not connect to the API.") from None
+        finally:
+            self.last_request_finished = time.monotonic()
 
         if response.status_code != 200:
             message = ERROR_MESSAGES.get(response.status_code, "Unexpected API error.")
@@ -66,12 +68,11 @@ class ClashRoyaleClient:
         return response.json()
 
     def _wait_for_turn(self):
-        """Sleep if the previous request started less than 2 seconds ago."""
-        if self.last_request_time is not None:
-            elapsed = time.monotonic() - self.last_request_time
+        """Sleep if the previous request finished less than 2 seconds ago."""
+        if self.last_request_finished is not None:
+            elapsed = time.monotonic() - self.last_request_finished
             if elapsed < MIN_SECONDS_BETWEEN_REQUESTS:
                 time.sleep(MIN_SECONDS_BETWEEN_REQUESTS - elapsed)
-        self.last_request_time = time.monotonic()
 
 
 def encode_tag(tag):
