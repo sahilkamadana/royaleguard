@@ -7,6 +7,14 @@ like, and flag what doesn't fit.
 
 A high score means **unusual**, not proven bot.
 
+
+
+https://github.com/user-attachments/assets/8d976a3e-c9e2-4cbf-b207-a581b8d99461
+
+
+
+
+
 ## Results
 
 RoyaleGuard tracks 500 accounts. The first scored run covered the 464 that had
