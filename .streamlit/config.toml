@@ -1,0 +1,12 @@
+[server]
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#338ced"
+backgroundColor = "#0e1420"
+secondaryBackgroundColor = "#172033"
+textColor = "#efefef"
